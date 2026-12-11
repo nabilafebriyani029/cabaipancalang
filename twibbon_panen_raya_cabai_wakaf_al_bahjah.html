@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#085f12">
+  <title>Twibbon Panen Raya Cabai - Wakaf Al-Bahjah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-dark: #064d0e;
+      --green-main: #085f12;
+      --green-light: #e8f5e9;
+      --gold: #e8c426;
+      --bg-page: #f2f5f2;
+      --text-main: #132a17;
+      --text-muted: #556b58;
+      --border: #d5e2d7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #064d0e 0%, #085f12 65%, #0c7518 100%);
+      color: #ffffff;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(8, 95, 18, 0.18);
+      border-bottom: 3px solid var(--gold);
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      main {
+        grid-template-columns: 400px 1fr;
+        align-items: start;
+        padding: 24px 16px;
+      }
+      .preview-col {
+        position: sticky;
+        top: 20px;
+      }
+    }
+
+    .panel {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 4px 20px rgba(8, 95, 18, 0.06);
+      border: 1px solid rgba(8, 95, 18, 0.08);
+    }
+
+    .panel + .panel {
+      margin-top: 16px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green-main);
+      margin-bottom: 12px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--green-main);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Upload Dropzone */
+    .upload-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 14px;
+      border: 2px dashed #9cc3a1;
+      border-radius: 14px;
+      background: #f8fbf8;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .upload-box:hover, .upload-box.dragover {
+      border-color: var(--green-main);
+      background: #eef7ef;
+    }
+
+    .upload-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--green-light);
+      color: var(--green-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .upload-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .upload-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .file-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: var(--green-light);
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-dark);
+    }
+
+    .file-pill.active {
+      display: flex;
+    }
+
+    /* Canvas Stage */
+    .stage {
+      background: #142216;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      aspect-ratio: 9 / 16;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      cursor: grab;
+      touch-action: none;
+      background: #ffffff;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .drag-hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #c5dec8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Sliders & Controls */
+    .control-group {
+      margin-bottom: 14px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .control-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--green-main);
+      font-weight: 700;
+      background: var(--green-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #dce8de;
+      accent-color: var(--green-main);
+      cursor: pointer;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--green-main);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(8, 95, 18, 0.24);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #064d0e;
+    }
+
+    .btn-video {
+      background: #b81d24;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(184, 29, 36, 0.22);
+    }
+
+    .btn-video:hover:not(:disabled) {
+      background: #99151b;
+    }
+
+    .btn-video.recording {
+      background: #1f2937;
+      animation: pulseRec 1.4s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+
+    .btn-secondary {
+      background: var(--green-light);
+      color: var(--green-main);
+      padding: 10px 14px;
+      font-size: 12.5px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #d7ecd9;
+    }
+
+    .note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin: 10px 0 0;
+    }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: #f4f8f4;
+      color: var(--green-dark);
+      border-left: 4px solid var(--green-main);
+      display: none;
+    }
+
+    .status-box.show {
+      display: block;
+    }
+
+    .status-box.warn {
+      background: #fff8eb;
+      color: #855800;
+      border-left-color: var(--gold);
+    }
+
+    details.custom-frame {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    details.custom-frame summary {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .rec-badge {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .rec-badge.active {
+      display: inline-flex;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🌶️ Twibbon Panen Raya Cabai</h1>
+    <p>Wakaf Al-Bahjah · Format Story & Reels (9:16)</p>
+  </header>
+
+  <main>
+    <!-- Kolom Kiri: Preview Canvas -->
+    <div class="preview-col">
+      <section class="panel" style="padding: 12px;">
+        <div class="stage">
+          <div id="recBadge" class="rec-badge">
+            <span class="rec-dot"></span>
+            <span id="recTimer">MEREKAM 00:00</span>
+          </div>
+          <!-- Resolusi Full HD 1080x1920 untuk kualitas unduhan tajam -->
+          <canvas id="canvas" width="1080" height="1920"></canvas>
+          <div class="drag-hint">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M19 9l3 3-3 3M9 19l3 3 3-3M2 12h20M12 2v20"/>
+            </svg>
+            <span>Geser langsung pada gambar untuk mengatur posisi</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Kolom Kanan: Kontrol & Export -->
+    <div class="controls-col">
+      <!-- Langkah 1: Upload -->
+      <section class="panel">
+        <div class="step-badge">
+          <span class="step-num">1</span>
+          <span>Unggah Foto atau Video</span>
+        </div>
+
+        <div class="upload-box" id="dropZone">
+          <input id="mediaInput" type="file" accept="image/*,video/*">
+          <div class="upload-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div class="upload-title">Pilih Foto atau Video dari Perangkat</div>
+          <div class="upload-sub">Mendukung JPG, PNG, WEBP, MP4, MOV, WEBM</div>
+        </div>
+
+        <div id="filePill" class="file-pill">
+          <span id="fileName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">file.jpg</span>
+          <span id="fileTypeTag" style="background:#085f12;color:#fff;padding:2px 7px;border-radius:6px;font-size:10px;">FOTO</span>
+        </div>
+
+        <details class="custom-frame">
+          <summary>Opsi Lanjutan: Pakai File Bingkai PNG Sendiri (Opsional)</summary>
+          <div style="margin-top:8px;">
+            <input id="customFrameInput" type="file" accept="image/png,image/webp" style="font-size:12px;width:100%;">
+            <button type="button" id="resetFrameBtn" class="btn btn-secondary" style="margin-top:8px;display:none;">Kembalikan Desain Bawaan Wakaf Al-Bahjah</button>
+          </div>
+        </details>
+      </section>
+
+      <!-- Langkah 2: Atur Posisi & Zoom -->
+      <section class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div class="step-badge" style="margin-bottom:0;">
+            <span class="step-num">2</span>
+            <span>Atur Posisi & Ukuran</span>
+          </div>
+          <button type="button" id="resetPosBtn" class="btn btn-secondary" style="width:auto;padding:6px 12px;">Reset Posisi</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="zoomRange">Perbesar (Zoom)</label>
+            <span id="zoomVal" class="control-val">1.00x</span>
+          </div>
+          <input id="zoomRange" type="range" min="0.5" max="3" step="0.01" value="1">
+        </div>
+
+        <div class="grid-2">
+          <div class="control-group" style="margin-bottom:0;">
+            <div class="control-header">
+              <label for="xposRange">Geser Kiri / Kanan</label>
+              <span id="xposVal" class="control-val">0</span>
+            </div>
+            <input id="xposRange" type="range" min="-600" max="600" step="1" value="0">
+          </div>
+
+          <div class="control-group" style="margin-bottom:0;">
+            <div class="control-header">
+              <label for="yposRange">Geser Atas / Bawah</label>
+              <span id="yposVal" class="control-val">0</span>
+            </div>
+            <input id="yposRange" type="range" min="-800" max="800" step="1" value="0">
+          </div>
+        </div>
+      </section>
+
+      <!-- Langkah 3: Simpan / Download -->
+      <section class="panel">
+        <div class="step-badge">
+          <span class="step-num">3</span>
+          <span>Simpan Hasil Twibbon</span>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" id="photoBtn" class="btn btn-primary" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Unduh Foto (PNG)</span>
+          </button>
+
+          <button type="button" id="videoBtn" class="btn btn-video" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="23 7 16 12 23 17 23 7"/>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+            <span id="videoBtnText">Rekam Video</span>
+          </button>
+        </div>
+
+        <div id="statusBox" class="status-box"></div>
+
+        <p class="note">
+          • <strong>Output Foto:</strong> Tersimpan otomatis dalam format PNG resolusi tinggi (1080×1920).<br>
+          • <strong>Output Video:</strong> Saat tombol ditekan, video akan diputar ulang dari awal dan direkam otomatis hingga selesai (atau tekan kembali untuk berhenti lebih awal).
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <video id="sourceVideo" playsinline muted loop crossorigin="anonymous" style="display:none;"></video>
+
+  <script>
+    /**
+     * Aplikasi Twibbon Panen Raya Cabai - Wakaf Al-Bahjah
+     * Merender desain frame identik dengan referensi visual pada resolusi 1080x1920
+     * serta mendukung komposisi foto & video real-time.
+     */
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const W = 1080;
+    const H = 1920;
+
+    // Offscreen canvas untuk cache layer frame grafis agar rendering video 30-60fps tetap ringan & mulus
+    const frameCache = document.createElement('canvas');
+    frameCache.width = W;
+    frameCache.height = H;
+    const fctx = frameCache.getContext('2d');
+
+    // Elemen DOM
+    const mediaInput = document.getElementById('mediaInput');
+    const dropZone = document.getElementById('dropZone');
+    const filePill = document.getElementById('filePill');
+    const fileNameEl = document.getElementById('fileName');
+    const fileTypeTag = document.getElementById('fileTypeTag');
+    const customFrameInput = document.getElementById('customFrameInput');
+    const resetFrameBtn = document.getElementById('resetFrameBtn');
+
+    const sourceVideo = document.getElementById('sourceVideo');
+    const zoomRange = document.getElementById('zoomRange');
+    const xposRange = document.getElementById('xposRange');
+    const yposRange = document.getElementById('yposRange');
+    const zoomVal = document.getElementById('zoomVal');
+    const xposVal = document.getElementById('xposVal');
+    const yposVal = document.getElementById('yposVal');
+    const resetPosBtn = document.getElementById('resetPosBtn');
+
+    const photoBtn = document.getElementById('photoBtn');
+    const videoBtn = document.getElementById('videoBtn');
+    const videoBtnText = document.getElementById('videoBtnText');
+    const statusBox = document.getElementById('statusBox');
+    const recBadge = document.getElementById('recBadge');
+    const recTimer = document.getElementById('recTimer');
+
+    // State aplikasi
+    let mediaImage = null;
+    let customOverlayImg = null;
+    const wakafLogoImage = new Image();
+    let mediaKind = null; // 'image' | 'video'
+    let isReady = false;
+
+    wakafLogoImage.onload = () => {
+      buildStaticFrame();
+      renderScene();
+    };
+    wakafLogoImage.src = 'logo-wakaf-al-bahjah.png';
+
+    // State perekaman video
+    let recorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let recStartTime = 0;
+    let recInterval = null;
+
+    // State drag interaktif pada canvas
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let startOffsetX = 0;
+    let startOffsetY = 0;
+
+    function showStatus(msg, isWarn = false) {
+      statusBox.textContent = msg;
+      statusBox.className = 'status-box show' + (isWarn ? ' warn' : '');
+    }
+
+    /**
+     * Membuat path rounded rectangle standar
+     */
+    function roundRectPath(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+
+    /**
+     * Menggambar efek kilau lensa (sparkle) 4-titik seperti pada teks PANEN RAYA CABAI
+     */
+    function drawSparkle(c, cx, cy, size) {
+      c.save();
+      c.translate(cx, cy);
+
+      // Glow radial lembut
+      const glow = c.createRadialGradient(0, 0, 0, 0, 0, size);
+      glow.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+      glow.addColorStop(0.25, 'rgba(255, 255, 255, 0.65)');
+      glow.addColorStop(0.6, 'rgba(235, 255, 240, 0.2)');
+      glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      c.fillStyle = glow;
+      c.beginPath();
+      c.arc(0, 0, size, 0, Math.PI * 2);
+      c.fill();
+
+      // Sinar silang tajam
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.moveTo(0, -size * 0.95);
+      c.quadraticCurveTo(0, 0, size * 0.95, 0);
+      c.quadraticCurveTo(0, 0, 0, size * 0.95);
+      c.quadraticCurveTo(0, 0, -size * 0.95, 0);
+      c.quadraticCurveTo(0, 0, 0, -size * 0.95);
+      c.fill();
+
+      c.restore();
+    }
+
+    /**
+     * Menggambar ornamen belah ketupat kaca buram hijau (frosted translucent green diamond)
+     */
+    function drawFrostedDiamond(c, cx, cy, size, flipX = false) {
+      c.save();
+      c.translate(cx, cy);
+      if (flipX) c.scale(-1, 1);
+
+      // Diamond belakang (lebih besar, hijau zaitun gelap transparan)
+      c.save();
+      c.rotate(Math.PI / 4);
+      const backSize = size;
+      roundRectPath(c, -backSize / 2, -backSize / 2, backSize, backSize, 18);
+      const gradBack = c.createLinearGradient(-backSize / 2, -backSize / 2, backSize / 2, backSize / 2);
+      gradBack.addColorStop(0, 'rgba(135, 165, 110, 0.72)');
+      gradBack.addColorStop(0.5, 'rgba(55, 98, 46, 0.85)');
+      gradBack.addColorStop(1, 'rgba(20, 68, 22, 0.92)');
+      c.fillStyle = gradBack;
+      c.fill();
+      c.lineWidth = 3;
+      c.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      c.stroke();
+      c.restore();
+
+      // Diamond depan (kaca buram dengan tepi putih terang di kiri/atas)
+      c.save();
+      c.translate(-size * 0.14, size * 0.02);
+      c.rotate(Math.PI / 4);
+      const frontSize = size * 0.74;
+      roundRectPath(c, -frontSize / 2, -frontSize / 2, frontSize, frontSize, 14);
+      const gradFront = c.createLinearGradient(-frontSize / 2, -frontSize / 2, frontSize / 2, frontSize / 2);
+      gradFront.addColorStop(0, 'rgba(255, 255, 255, 0.78)');
+      gradFront.addColorStop(0.35, 'rgba(165, 192, 158, 0.52)');
+      gradFront.addColorStop(1, 'rgba(65, 108, 60, 0.78)');
+      c.fillStyle = gradFront;
+      c.fill();
+
+      c.lineWidth = 4;
+      const strokeGrad = c.createLinearGradient(-frontSize / 2, -frontSize / 2, frontSize / 2, frontSize / 2);
+      strokeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+      strokeGrad.addColorStop(0.6, 'rgba(255, 255, 255, 0.25)');
+      strokeGrad.addColorStop(1, 'rgba(255, 255, 255, 0.05)');
+      c.strokeStyle = strokeGrad;
+      c.stroke();
+      c.restore();
+
+      c.restore();
+    }
+
+    /**
+     * Menggambar Logo Wakaf Al-Bahjah persis seperti referensi
+     */
+    function drawWakafLogo(c, centerX, topY) {
+      c.save();
+      // Geser sedikit ke kiri agar keseluruhan blok ikon + teks seimbang di tengah
+      const baseX = centerX - 245;
+      const baseY = topY;
+
+      // 1. Kuncup Tetesan Emas (Kuning Emas #e8c426)
+      const goldGrad = c.createLinearGradient(baseX + 55, baseY, baseX + 55, baseY + 135);
+      goldGrad.addColorStop(0, '#f3d43c');
+      goldGrad.addColorStop(0.6, '#e5bc1a');
+      goldGrad.addColorStop(1, '#d3a50e');
+
+      c.fillStyle = goldGrad;
+      c.beginPath();
+      c.moveTo(baseX + 62, baseY + 4);
+      c.bezierCurveTo(baseX + 92, baseY + 38, baseX + 112, baseY + 62, baseX + 106, baseY + 86);
+      c.bezierCurveTo(baseX + 101, baseY + 106, baseX + 82, baseY + 114, baseX + 62, baseY + 114);
+      c.bezierCurveTo(baseX + 42, baseY + 114, baseX + 23, baseY + 106, baseX + 18, baseY + 86);
+      c.bezierCurveTo(baseX + 12, baseY + 62, baseX + 32, baseY + 38, baseX + 62, baseY + 4);
+      c.closePath();
+      c.fill();
+
+      // Lubang dalam kuncup (putih)
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.moveTo(baseX + 62, baseY + 24);
+      c.bezierCurveTo(baseX + 82, baseY + 48, baseX + 95, baseY + 64, baseX + 91, baseY + 81);
+      c.bezierCurveTo(baseX + 88, baseY + 95, baseX + 76, baseY + 101, baseX + 62, baseY + 101);
+      c.bezierCurveTo(baseX + 48, baseY + 101, baseX + 36, baseY + 95, baseX + 33, baseY + 81);
+      c.bezierCurveTo(baseX + 29, baseY + 64, baseX + 42, baseY + 48, baseX + 62, baseY + 24);
+      c.closePath();
+      c.fill();
+
+      // Kaligrafi huruf Waw (و) emas di tengah kuncup
+      c.fillStyle = '#e5bc1a';
+      c.beginPath();
+      // Kepala lingkaran Waw
+      c.arc(baseX + 66, baseY + 73, 12.5, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(baseX + 66, baseY + 73, 5.2, 0, Math.PI * 2);
+      c.fill();
+
+      // Ekor lengkung Waw + tangkai kecil bawah
+      c.strokeStyle = '#e5bc1a';
+      c.lineWidth = 7.5;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(baseX + 76, baseY + 75);
+      c.bezierCurveTo(baseX + 80, baseY + 95, baseX + 62, baseY + 106, baseX + 43, baseY + 98);
+      c.stroke();
+
+      // Tangkai vertikal emas kecil di bawah kuncup
+      c.lineWidth = 4.5;
+      c.beginPath();
+      c.moveTo(baseX + 62, baseY + 112);
+      c.lineTo(baseX + 62, baseY + 132);
+      c.stroke();
+      c.fillStyle = '#e5bc1a';
+      c.beginPath();
+      c.arc(baseX + 62, baseY + 134, 4.5, 0, Math.PI * 2);
+      c.fill();
+
+      // 2. Dua Daun Hijau Simetris & Batang Bawah (#087a14)
+      const leafGreen = '#087a14';
+      c.strokeStyle = leafGreen;
+      c.lineWidth = 9.5;
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+
+      // Daun Kiri
+      c.beginPath();
+      c.moveTo(baseX + 62, baseY + 170);
+      c.bezierCurveTo(baseX + 12, baseY + 165, baseX - 16, baseY + 132, baseX - 18, baseY + 90);
+      c.bezierCurveTo(baseX + 24, baseY + 95, baseX + 54, baseY + 122, baseX + 62, baseY + 170);
+      c.stroke();
+
+      // Daun Kanan
+      c.beginPath();
+      c.moveTo(baseX + 62, baseY + 170);
+      c.bezierCurveTo(baseX + 112, baseY + 165, baseX + 140, baseY + 132, baseX + 142, baseY + 90);
+      c.bezierCurveTo(baseX + 100, baseY + 95, baseX + 70, baseY + 122, baseX + 62, baseY + 170);
+      c.stroke();
+
+      // Batang Runcing ke Bawah
+      c.fillStyle = leafGreen;
+      c.beginPath();
+      c.moveTo(baseX + 57, baseY + 168);
+      c.lineTo(baseX + 67, baseY + 168);
+      c.lineTo(baseX + 62, baseY + 206);
+      c.closePath();
+      c.fill();
+
+      // 3. Teks Serif Hitam Tebal: WAKAF / AL-BAHJAH
+      c.fillStyle = '#0d0d0d';
+      c.textAlign = 'left';
+      c.textBaseline = 'alphabetic';
+      c.font = '800 66px "Cinzel", Georgia, "Times New Roman", serif';
+      c.fillText('WAKAF', baseX + 164, baseY + 102);
+      c.font = '800 64px "Cinzel", Georgia, "Times New Roman", serif';
+      c.fillText('AL-BAHJAH', baseX + 164, baseY + 158);
+
+      c.restore();
+    }
+
+    /**
+     * Menggambar teks melengkung dengan outline tebal hijau & isian putih bergradasi
+     */
+    function drawArchedHeadline(c, text, centerX, baseY, fontSize, archDrop, outlineWidth) {
+      c.save();
+      c.font = `900 ${fontSize}px "Montserrat", "Arial Black", sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+
+      const chars = text.split('');
+      const charWidths = chars.map(ch => c.measureText(ch).width * 0.96);
+      const totalWidth = charWidths.reduce((a, b) => a + b, 0);
+
+      let currentX = centerX - totalWidth / 2;
+
+      chars.forEach((ch, idx) => {
+        const w = charWidths[idx];
+        const charCenterX = currentX + w / 2;
+        // Normalisasi posisi (-1 di ujung kiri, 0 di tengah, +1 di ujung kanan)
+        const norm = (charCenterX - centerX) / (totalWidth / 2 || 1);
+        // Lengkungan cembung ke atas (tengah lebih tinggi, pinggir sedikit turun)
+        const yOffset = (norm * norm) * archDrop;
+        const rotAngle = norm * 0.095;
+
+        c.save();
+        c.translate(charCenterX, baseY + yOffset);
+        c.rotate(rotAngle);
+
+        // Bayangan luar gelap tipis untuk kedalaman 3D
+        c.lineJoin = 'round';
+        c.miterLimit = 2;
+        c.strokeStyle = '#043c0a';
+        c.lineWidth = outlineWidth + 6;
+        c.strokeText(ch, 0, 5);
+
+        // Outline utama hijau tua pekat (#085f12)
+        c.strokeStyle = '#085f12';
+        c.lineWidth = outlineWidth;
+        c.strokeText(ch, 0, 0);
+
+        // Isian huruf putih dengan gradasi biru-abu sejuk di bagian bawah
+        const fillGrad = c.createLinearGradient(0, -fontSize * 0.45, 0, fontSize * 0.45);
+        fillGrad.addColorStop(0, '#ffffff');
+        fillGrad.addColorStop(0.58, '#f6f9ff');
+        fillGrad.addColorStop(1, '#cfd9f2');
+        c.fillStyle = fillGrad;
+        c.fillText(ch, 0, 0);
+
+        c.restore();
+        currentX += w;
+      });
+
+      c.restore();
+    }
+
+    /**
+     * Menggambar seluruh desain frame Twibbon Panen Raya Cabai Wakaf Al-Bahjah ke buffer offscreen
+     */
+    function buildStaticFrame() {
+      fctx.clearRect(0, 0, W, H);
+
+      // Koordinat jendela tengah (rounded window) sesuai proporsi referensi
+      const padX = 30;
+      const topY = 106;
+      const bottomY = 1818;
+      const winW = W - padX * 2;
+      const winH = bottomY - topY;
+      const cornerR = 66;
+
+      // 1. Bingkai luar hijau tua pekat (#085f12) dengan lubang transparan di tengah
+      fctx.save();
+      fctx.fillStyle = '#085f12';
+      fctx.beginPath();
+      fctx.rect(0, 0, W, H);
+      // Lubang dengan arah berlawanan (evenodd) agar bagian tengah benar-benar transparan
+      fctx.moveTo(padX + cornerR, topY);
+      fctx.lineTo(padX + winW - cornerR, topY);
+      fctx.quadraticCurveTo(padX + winW, topY, padX + winW, topY + cornerR);
+      fctx.lineTo(padX + winW, topY + winH - cornerR);
+      fctx.quadraticCurveTo(padX + winW, topY + winH, padX + winW - cornerR, topY + winH);
+      fctx.lineTo(padX + cornerR, topY + winH);
+      fctx.quadraticCurveTo(padX, topY + winH, padX, topY + winH - cornerR);
+      fctx.lineTo(padX, topY + cornerR);
+      fctx.quadraticCurveTo(padX, topY, padX + cornerR, topY);
+      fctx.closePath();
+      fctx.fill('evenodd');
+      fctx.restore();
+
+      // Semua elemen di dalam jendela rounded di-clip agar sudut bawah & atas rapi mengikuti lengkungan
+      fctx.save();
+      roundRectPath(fctx, padX, topY, winW, winH, cornerR);
+      fctx.clip();
+
+      // 2. Gradasi putih lembut di bagian atas & bawah dalam area foto agar logo & teks selalu kontras
+      const topFade = fctx.createLinearGradient(0, topY, 0, topY + 340);
+      topFade.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+      topFade.addColorStop(0.65, 'rgba(255, 255, 255, 0.65)');
+      topFade.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      fctx.fillStyle = topFade;
+      fctx.fillRect(padX, topY, winW, 340);
+
+      const bottomFade = fctx.createLinearGradient(0, bottomY - 520, 0, bottomY);
+      bottomFade.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      bottomFade.addColorStop(0.32, 'rgba(244, 249, 245, 0.78)');
+      bottomFade.addColorStop(0.65, 'rgba(236, 245, 238, 0.95)');
+      bottomFade.addColorStop(1, 'rgba(232, 242, 234, 0.99)');
+      fctx.fillStyle = bottomFade;
+      fctx.fillRect(padX, bottomY - 520, winW, 520);
+
+      // 3. Logo Wakaf Al-Bahjah asli di bagian atas tengah
+      if (wakafLogoImage.complete && wakafLogoImage.naturalWidth) {
+        const logoWidth = 540;
+        const logoHeight = logoWidth * wakafLogoImage.naturalHeight / wakafLogoImage.naturalWidth;
+        fctx.drawImage(
+          wakafLogoImage,
+          (W - logoWidth) / 2,
+          topY + 48,
+          logoWidth,
+          logoHeight
+        );
+      }
+
+      // 4. Tipografi "PANEN RAYA" & "CABAI" melengkung dinamis di bagian bawah
+      drawArchedHeadline(fctx, 'PANEN RAYA', W / 2, 1465, 114, 26, 24);
+      drawArchedHeadline(fctx, 'CABAI', W / 2, 1572, 116, 16, 24);
+
+      // Efek kilau cahaya (lens flare) di atas huruf N dan di kanan huruf I
+      drawSparkle(fctx, 375, 1408, 46);
+      drawSparkle(fctx, 738, 1554, 42);
+
+      // 5. Kapsul/Pil Hijau Tua: "Di Lahan Wakaf yang Diproduktifkan"
+      const pillW = 706;
+      const pillH = 56;
+      const pillX = (W - pillW) / 2;
+      const pillY = 1632;
+
+      fctx.fillStyle = '#085f12';
+      roundRectPath(fctx, pillX, pillY, pillW, pillH, pillH / 2);
+      fctx.fill();
+
+      fctx.fillStyle = '#ffffff';
+      fctx.font = '700 28px "Plus Jakarta Sans", Arial, sans-serif';
+      fctx.textAlign = 'center';
+      fctx.textBaseline = 'middle';
+      fctx.fillText('Di Lahan Wakaf yang Diproduktifkan', W / 2, pillY + pillH / 2 + 1);
+
+      // 6. Teks Kontak Bawah: AL BAHJAH & CP 0821-3000-5989
+      fctx.fillStyle = '#085f12';
+      fctx.font = '800 35px "Plus Jakarta Sans", Arial, sans-serif';
+      fctx.fillText('AL BAHJAH', W / 2, 1726);
+      fctx.font = '800 35px "Plus Jakarta Sans", Arial, sans-serif';
+      fctx.fillText('CP 0821-3000-5989', W / 2, 1770);
+
+      fctx.restore();
+
+      // 7. Ornamen Diamond Kaca Buram Hijau di tepi kiri tengah & kanan bawah (di atas bingkai)
+      drawFrostedDiamond(fctx, 32, 625, 185, false);
+      drawFrostedDiamond(fctx, W - 36, 1135, 195, true);
+
+      // 8. Footer Media Sosial di Area Hijau Bawah
+      const footerY = 1869;
+      fctx.save();
+      fctx.fillStyle = '#ffffff';
+      fctx.strokeStyle = '#ffffff';
+      fctx.textAlign = 'left';
+      fctx.textBaseline = 'middle';
+      fctx.font = '600 23.5px "Plus Jakarta Sans", Arial, sans-serif';
+
+      // Item 1: Instagram + wakafalbahjah.official
+      const igX = 46;
+      fctx.lineWidth = 3.2;
+      roundRectPath(fctx, igX, footerY - 19, 38, 38, 10);
+      fctx.stroke();
+      fctx.beginPath();
+      fctx.arc(igX + 19, footerY, 9, 0, Math.PI * 2);
+      fctx.stroke();
+      fctx.beginPath();
+      fctx.arc(igX + 29.5, footerY - 10.5, 2.3, 0, Math.PI * 2);
+      fctx.fill();
+      fctx.fillText('wakafalbahjah.official', igX + 50, footerY + 1);
+
+      // Item 2: Facebook + Wakaf Albahjah
+      const fbX = 460;
+      fctx.font = '900 42px Arial, sans-serif';
+      fctx.fillText('f', fbX, footerY + 4);
+      fctx.font = '600 23.5px "Plus Jakarta Sans", Arial, sans-serif';
+      fctx.fillText('Wakaf Albahjah', fbX + 34, footerY + 1);
+
+      // Item 3: Globe/Web + wakafalbahjah.id
+      const webX = 758;
+      fctx.lineWidth = 2.6;
+      fctx.beginPath();
+      fctx.arc(webX + 20, footerY, 20, 0, Math.PI * 2);
+      fctx.stroke();
+      fctx.beginPath();
+      fctx.ellipse(webX + 20, footerY, 9.5, 20, 0, 0, Math.PI * 2);
+      fctx.stroke();
+      fctx.beginPath();
+      fctx.moveTo(webX, footerY);
+      fctx.lineTo(webX + 40, footerY);
+      fctx.moveTo(webX + 3, footerY - 10);
+      fctx.lineTo(webX + 37, footerY - 10);
+      fctx.moveTo(webX + 3, footerY + 10);
+      fctx.lineTo(webX + 37, footerY + 10);
+      fctx.stroke();
+      fctx.fillText('wakafalbahjah.id', webX + 52, footerY + 1);
+
+      fctx.restore();
+    }
+
+    /**
+     * Render frame gabungan (Media pengguna di lapisan bawah + Frame Twibbon di lapisan atas)
+     */
+    function renderScene() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Latar belakang putih bersih di area tengah
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      const source = mediaKind === 'video' ? sourceVideo : mediaImage;
+
+      if (isReady && source) {
+        const sw = source.videoWidth || source.naturalWidth;
+        const sh = source.videoHeight || source.naturalHeight;
+
+        if (sw && sh) {
+          const z = parseFloat(zoomRange.value);
+          const ox = parseFloat(xposRange.value);
+          const oy = parseFloat(yposRange.value);
+
+          // Skala otomatis menutupi area jendela tengah secara proporsional
+          const baseScale = Math.max((W - 60) / sw, (H - 220) / sh);
+          const finalScale = baseScale * z;
+          const dw = sw * finalScale;
+          const dh = sh * finalScale;
+
+          const dx = (W - dw) / 2 + ox;
+          const dy = (H - dh) / 2 + oy;
+
+          ctx.save();
+          roundRectPath(ctx, 30, 106, W - 60, 1712, 66);
+          ctx.clip();
+          ctx.drawImage(source, dx, dy, dw, dh);
+          ctx.restore();
+        }
+      } else {
+        // Placeholder sebelum pengguna mengunggah foto/video
+        ctx.save();
+        roundRectPath(ctx, 30, 106, W - 60, 1712, 66);
+        ctx.clip();
+
+        // Pola kotak halus (checkerboard ringan) sebagai penanda area foto transparan
+        const tile = 36;
+        for (let y = 380; y < 1420; y += tile) {
+          for (let x = 30; x < W - 30; x += tile) {
+            ctx.fillStyle = ((x / tile + y / tile) % 2 === 0) ? '#f4f7f4' : '#ffffff';
+            ctx.fillRect(x, y, tile, tile);
+          }
+        }
+
+        // Ikon & petunjuk di tengah
+        ctx.fillStyle = '#085f12';
+        ctx.beginPath();
+        ctx.arc(W / 2, 850, 68, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(8, 95, 18, 0.09)';
+        ctx.fill();
+
+        ctx.fillStyle = '#085f12';
+        ctx.font = '800 36px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('AREA FOTO / VIDEO ANDA', W / 2, 965);
+
+        ctx.fillStyle = '#4e6952';
+        ctx.font = '500 26px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.fillText('Unggah foto atau video pada Langkah 1', W / 2, 1012);
+        ctx.restore();
+      }
+
+      // Tempelkan lapisan atas Twibbon (kustom PNG jika diunggah, atau desain bawaan Wakaf Al-Bahjah)
+      if (customOverlayImg) {
+        ctx.drawImage(customOverlayImg, 0, 0, W, H);
+      } else {
+        ctx.drawImage(frameCache, 0, 0);
+      }
+    }
+
+    function animationLoop() {
+      renderScene();
+      requestAnimationFrame(animationLoop);
+    }
+
+    // Inisialisasi font & gambar frame awal
+    document.fonts.ready.then(() => {
+      buildStaticFrame();
+      renderScene();
+    });
+    buildStaticFrame();
+    animationLoop();
+
+    /**
+     * Penanganan Upload Foto / Video
+     */
+    function handleMediaFile(file) {
+      if (!file) return;
+
+      if (isRecording) stopRecording();
+
+      isReady = false;
+      mediaImage = null;
+      mediaKind = null;
+      sourceVideo.pause();
+      sourceVideo.removeAttribute('src');
+
+      // Reset posisi setiap unggah file baru
+      zoomRange.value = 1;
+      xposRange.value = 0;
+      yposRange.value = 0;
+      updateSliderLabels();
+
+      fileNameEl.textContent = file.name;
+      filePill.classList.add('active');
+
+      const objectUrl = URL.createObjectURL(file);
+
+      if (file.type.startsWith('image/')) {
+        fileTypeTag.textContent = 'FOTO';
+        const img = new Image();
+        img.onload = () => {
+          mediaImage = img;
+          mediaKind = 'image';
+          isReady = true;
+          photoBtn.disabled = false;
+          videoBtn.disabled = true;
+          showStatus('Foto berhasil dimuat! Silakan atur posisi atau langsung klik "Unduh Foto (PNG)".');
+        };
+        img.onerror = () => {
+          showStatus('Gagal memuat file gambar. Pastikan format JPG, PNG, atau WEBP.', true);
+        };
+        img.src = objectUrl;
+      } else if (file.type.startsWith('video/')) {
+        fileTypeTag.textContent = 'VIDEO';
+        sourceVideo.src = objectUrl;
+        sourceVideo.onloadeddata = () => {
+          mediaKind = 'video';
+          isReady = true;
+          photoBtn.disabled = false; // Bisa juga tangkap frame foto dari video
+          videoBtn.disabled = false;
+          sourceVideo.play().catch(() => {});
+          showStatus('Video siap! Tekan "Rekam Video" untuk menyimpan hasil twibbon bergerak.');
+        };
+        sourceVideo.onerror = () => {
+          showStatus('Gagal memutar file video. Coba gunakan format MP4 atau WEBM.', true);
+        };
+      } else {
+        showStatus('Format file tidak didukung. Harap pilih file foto atau video.', true);
+      }
+    }
+
+    mediaInput.addEventListener('change', (e) => handleMediaFile(e.target.files[0]));
+
+    // Drag & Drop pada kotak upload
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleMediaFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Upload frame kustom opsional
+    customFrameInput.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        customOverlayImg = img;
+        resetFrameBtn.style.display = 'inline-flex';
+        showStatus('Bingkai PNG kustom diterapkan.');
+      };
+      img.src = URL.createObjectURL(f);
+    });
+
+    resetFrameBtn.addEventListener('click', () => {
+      customOverlayImg = null;
+      customFrameInput.value = '';
+      resetFrameBtn.style.display = 'none';
+      showStatus('Kembali menggunakan desain resmi Panen Raya Cabai - Wakaf Al-Bahjah.');
+    });
+
+    /**
+     * Sinkronisasi Slider & Drag Interaktif di Canvas
+     */
+    function updateSliderLabels() {
+      zoomVal.textContent = `${parseFloat(zoomRange.value).toFixed(2)}x`;
+      xposVal.textContent = xposRange.value;
+      yposVal.textContent = yposRange.value;
+    }
+
+    [zoomRange, xposRange, yposRange].forEach(el => {
+      el.addEventListener('input', updateSliderLabels);
+    });
+
+    resetPosBtn.addEventListener('click', () => {
+      zoomRange.value = 1;
+      xposRange.value = 0;
+      yposRange.value = 0;
+      updateSliderLabels();
+    });
+
+    // Drag mouse & sentuhan jari langsung di atas canvas
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      // Konversi skala tampilan CSS ke koordinat canvas 1080x1920
+      const scaleX = W / rect.width;
+      const scaleY = H / rect.height;
+      return {
+        x: clientX * scaleX,
+        y: clientY * scaleY
+      };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (!isReady) return;
+      isDragging = true;
+      const pos = getPointerPos(e);
+      dragStartX = pos.x;
+      dragStartY = pos.y;
+      startOffsetX = parseFloat(xposRange.value);
+      startOffsetY = parseFloat(yposRange.value);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const pos = getPointerPos(e);
+      const nx = Math.max(-600, Math.min(600, Math.round(startOffsetX + (pos.x - dragStartX))));
+      const ny = Math.max(-800, Math.min(800, Math.round(startOffsetY + (pos.y - dragStartY))));
+      xposRange.value = nx;
+      yposRange.value = ny;
+      updateSliderLabels();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (!isReady || e.touches.length !== 1) return;
+      isDragging = true;
+      const pos = getPointerPos(e);
+      dragStartX = pos.x;
+      dragStartY = pos.y;
+      startOffsetX = parseFloat(xposRange.value);
+      startOffsetY = parseFloat(yposRange.value);
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (!isDragging || e.touches.length !== 1) return;
+      e.preventDefault();
+      const pos = getPointerPos(e);
+      const nx = Math.max(-600, Math.min(600, Math.round(startOffsetX + (pos.x - dragStartX))));
+      const ny = Math.max(-800, Math.min(800, Math.round(startOffsetY + (pos.y - dragStartY))));
+      xposRange.value = nx;
+      yposRange.value = ny;
+      updateSliderLabels();
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      isDragging = false;
+    });
+
+    /**
+     * Output 1: Unduh Foto PNG Resolusi Tinggi (1080x1920)
+     */
+    photoBtn.addEventListener('click', () => {
+      if (!isReady) return;
+      renderScene();
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `twibbon-panen-raya-cabai-albahjah-${Date.now()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showStatus('Foto PNG resolusi tinggi berhasil diunduh!');
+      }, 'image/png', 1.0);
+    });
+
+    /**
+     * Output 2: Perekaman Video dari Canvas + Audio (jika didukung browser)
+     */
+    function formatDuration(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(Math.floor(sec % 60)).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function stopRecording() {
+      if (recorder && recorder.state !== 'inactive') {
+        recorder.stop();
+      }
+      isRecording = false;
+      clearInterval(recInterval);
+      recBadge.classList.remove('active');
+      videoBtn.classList.remove('recording');
+      videoBtnText.textContent = 'Rekam Video';
+      sourceVideo.loop = true;
+      sourceVideo.muted = true;
+    }
+
+    function startRecording() {
+      if (!isReady || mediaKind !== 'video') return;
+      if (!window.MediaRecorder) {
+        showStatus('Browser Anda belum mendukung fitur rekam video. Gunakan Google Chrome atau Safari terbaru.', true);
+        return;
+      }
+
+      recordedChunks = [];
+      const canvasStream = canvas.captureStream(30);
+
+      // Coba gabungkan trek audio dari video asli jika browser mendukung captureStream pada elemen video
+      try {
+        sourceVideo.muted = false;
+        const videoElStream = sourceVideo.captureStream ? sourceVideo.captureStream() : (sourceVideo.mozCaptureStream ? sourceVideo.mozCaptureStream() : null);
+        if (videoElStream && videoElStream.getAudioTracks().length > 0) {
+          videoElStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+        }
+      } catch (err) {
+        sourceVideo.muted = true;
+      }
+
+      // Pilih format terbaik yang didukung browser (MP4 jika didukung Safari/Chrome baru, atau WebM)
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      let chosenMime = '';
+      for (const m of mimeCandidates) {
+        if (MediaRecorder.isTypeSupported(m)) {
+          chosenMime = m;
+          break;
+        }
+      }
+
+      const options = chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 };
+      recorder = new MediaRecorder(canvasStream, options);
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) {
+          recordedChunks.push(e.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        const finalType = recorder.mimeType || chosenMime || 'video/webm';
+        const ext = finalType.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(recordedChunks, { type: finalType });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `twibbon-panen-raya-cabai-albahjah-${Date.now()}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        sourceVideo.muted = true;
+        sourceVideo.loop = true;
+        sourceVideo.play().catch(() => {});
+        showStatus(`Selesai! Video twibbon (${ext.toUpperCase()}) berhasil diunduh.`);
+      };
+
+      // Putar video dari awal dan hentikan rekaman otomatis saat satu putaran video selesai
+      sourceVideo.loop = false;
+      sourceVideo.currentTime = 0;
+
+      sourceVideo.onended = () => {
+        if (isRecording) {
+          stopRecording();
+        }
+      };
+
+      sourceVideo.play().then(() => {
+        recorder.start(200);
+        isRecording = true;
+        recStartTime = Date.now();
+        recBadge.classList.add('active');
+        videoBtn.classList.add('recording');
+        videoBtnText.textContent = 'Berhenti & Simpan';
+        showStatus('Sedang merekam video dari awal hingga selesai... Anda juga dapat menekan tombol untuk berhenti manual.');
+
+        recInterval = setInterval(() => {
+          const elapsed = (Date.now() - recStartTime) / 1000;
+          recTimer.textContent = `MEREKAM ${formatDuration(elapsed)}`;
+        }, 250);
+      }).catch(() => {
+        sourceVideo.muted = true;
+        sourceVideo.play();
+        recorder.start(200);
+        isRecording = true;
+      });
+    }
+
+    videoBtn.addEventListener('click', () => {
+      if (isRecording) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    });
+  </script>
+</body>
+</html>
